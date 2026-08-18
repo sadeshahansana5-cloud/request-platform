@@ -11,7 +11,15 @@ export async function GET() {
   }
 
   await connectDB();
-  const user = await User.findById(session.userId).lean();
+  const user = await User.findById(session.userId).lean<{
+  _id: string;
+  name: string;
+  email: string;
+  role: string;
+  avatarSeed: string;
+  createdAt: Date;
+  upvotedRequests: string[];
+}>();
   if (!user) {
     return NextResponse.json({ user: null }, { status: 200 });
   }
