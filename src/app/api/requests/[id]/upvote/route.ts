@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import RequestModel from "@/lib/models/Request";
 import User from "@/lib/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
+import type { Types } from "mongoose";
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -23,11 +24,13 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       return NextResponse.json({ error: "User not found." }, { status: 404 });
     }
 
-    const alreadyUpvoted = item.upvotes.some((u) => u.toString() === session.userId);
+    const alreadyUpvoted = item.upvotes.some((u: Types.ObjectId) => u.toString() === session.userId);
 
     if (alreadyUpvoted) {
-      item.upvotes = item.upvotes.filter((u) => u.toString() !== session.userId);
-      user.upvotedRequests = user.upvotedRequests.filter((r) => r.toString() !== item._id.toString());
+      item.upvotes = item.upvotes.filter((u: Types.ObjectId) => u.toString() !== session.userId);
+      user.upvotedRequests = user.upvotedRequests.filter(
+        (r: Types.ObjectId) => r.toString() !== item._id.toString()
+      );
     } else {
       item.upvotes.push(user._id);
       user.upvotedRequests.push(item._id);
